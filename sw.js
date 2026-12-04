@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-log-detect-yolox-v0.3-v45';
+const CACHE_NAME = 'ai-log-detect-yolox-v0.3-v47';
 const PRECACHE_URLS = [
     './',
     './index.html',
