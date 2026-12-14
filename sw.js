@@ -1,5 +1,5 @@
 // AI検知アプリ 専用 Service Worker（WebGPU + WASM 自動切替・完全オフライン対応）
-const CACHE_NAME = 'ai-log-detect-yolox-v0.5-webgpu';
+const CACHE_NAME = 'ai-log-detect-yolox-v0.5.1-webgpu';
 const MODEL_CACHE_NAME = 'ai-log-detect-yolox-v47';
 const WASM_CACHE_NAME = 'ai-log-detect-ort-webgpu-v1.31.1-asyncify';
 
