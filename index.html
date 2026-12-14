@@ -29,10 +29,10 @@
         .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
         .header-area { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #8b4513; margin-bottom: 10px; padding-bottom: 5px; gap: 6px; }
         .header-right { display: flex; align-items: center; gap: 6px; }
-        h2 { margin: 0; font-size: 1.05em; color: #5d4037; }
-        .badge { font-size: 0.72em; background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; padding: 3px 8px; border-radius: 99px; font-weight: bold; white-space: nowrap; }
+        h2 { margin: 0; font-size: 1.02em; color: #5d4037; }
+        .badge { font-size: 0.72em; background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; padding: 3px 8px; border-radius: 99px; font-weight: bold; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
         .badge.gpu-on { background: #fff3e0; color: #e65100; border-color: #ffb74d; }
-        .badge.wasm-on { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; cursor: pointer; }
+        .badge.wasm-on { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
         .settings-btn { background: #6c757d; color: white; padding: 6px 10px; font-size: 0.82em; border-radius: 20px; border: none; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
 
         .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; color: white; margin-bottom: 10px; cursor: pointer; text-align: center; box-sizing: border-box; touch-action: manipulation; }
@@ -85,7 +85,7 @@
         .control-group { margin-bottom: 15px; background: #fff3e0; padding: 10px; border-radius: 8px; border: 1px solid #ffcc80; }
         .control-group.ai-group { background: #f3e5f5; border-color: #ce93d8; }
 
-        label.control-label { font-weight: bold; font-size: 0.9em; display: block; margin-bottom: 5px; color: #5d4037; }
+        label.control-label { font-weight: bold; font-size: 0.9em; display: block; margin-bottom: 8px; color: #5d4037; }
         input[type="password"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; box-sizing: border-box; margin-bottom: 10px; }
 
         #calibration-area { background: #fff3e0; padding: 12px; border-radius: 8px; margin-top: 15px; display: none; border: 2px solid #ffb74d; }
@@ -125,9 +125,9 @@
 
 <div class="card">
     <div class="header-area">
-        <h2>AI検知 <span style="font-size:0.78em; color:#2e7d32;">v0.5 GPU</span></h2>
+        <h2>AI検知 <span style="font-size:0.76em; color:#2e7d32;">v0.5.1 GPU</span></h2>
         <div class="header-right">
-            <span class="badge" id="backendBadge">⚡ WebGPU対応</span>
+            <span class="badge" id="backendBadge">⚡ WebGPU対応 ⇄</span>
             <button class="settings-btn" onclick="openSettings()">⚙️ 設定</button>
         </div>
     </div>
@@ -162,7 +162,7 @@
 
     <!-- 追加モード時のみ表示：直前に追加した枠のサイズ微調整バー（案A） -->
     <div id="add-size-bar">
-        <span class="add-size-label" id="addSizeLabel">枠サイズ調整</span>
+        <span class="add-size-label" id="addSizeLabel">周囲サイズ自動</span>
         <div class="add-size-btns">
             <button type="button" class="add-size-btn pm" id="btnAddSmaller" onclick="adjustLastAddedBoxSize(0.9)" disabled>－ 小</button>
             <button type="button" class="add-size-btn pm" id="btnAddLarger" onclick="adjustLastAddedBoxSize(1.1)" disabled>＋ 大</button>
@@ -202,18 +202,10 @@
         <button class="btn btn-purple" id="btnRunGemini" onclick="runGeminiDetection()" style="margin-bottom: 0;">✨ Geminiで一括検知</button>
     </div>
 
-    <!-- ローカルONNX検知（YOLOX-S / WebGPU高速化 + パノラマ自動分割対応） -->
+    <!-- ローカルONNX検知（YOLOX-S / WebGPU高速化 + パノラマ自動分割 / 検出感度は多め15%固定） -->
     <div class="control-group" style="background: #e8f5e9; border-color: #81c784;">
         <label class="control-label" style="color: #2e7d32;">🧠 AI丸太検知（YOLOX-S・WebGPU高速＆パノラマ自動分割）</label>
         <button class="btn btn-teal" id="btnLoadModel" onclick="loadOnnxModel()" style="margin-bottom: 10px;">📥 認識モデル読込（事前キャッシュ用）</button>
-        <div class="input-row" style="margin-bottom: 10px;">
-            <label style="color: #2e7d32;">🎯 検出感度</label>
-            <select id="rfThresholdSelect" style="padding: 8px; font-size: 0.95rem; border-color: #81c784;">
-                <option value="0.15">甘め・多めに検出 (15%以上)</option>
-                <option value="0.25" selected>標準バランス (25%以上)</option>
-                <option value="0.45">厳しめ・確実のみ (45%以上)</option>
-            </select>
-        </div>
         <button class="btn btn-green" id="btnRunRoboflow" onclick="runOnnxDetection()" style="margin-bottom: 0;">⚡ AIで一括検知</button>
     </div>
 
@@ -331,7 +323,7 @@
 
 <script>
     // ==========================================
-    // YOLOX-S ONNX 推論設定（WebGPU優先 + WASM自動切替 / 2分割ローカル結合 / パノラマ自動分割）
+    // YOLOX-S ONNX 推論設定（WebGPU優先 + WASM自動退避 / 2分割ローカル結合 / パノラマ自動分割）
     // ==========================================
     const ONNX_MODEL_PARTS = [
         './yolox_s_log.onnx.part1',
@@ -344,8 +336,10 @@
     const ORT_MJS_PATH = './ort-webgpu/ort-wasm-simd-threaded.asyncify.mjs';
     const MODEL_CACHE_NAME = 'ai-log-detect-yolox-v47';
     const WASM_CACHE_NAME = 'ai-log-detect-ort-webgpu-v1.31.1-asyncify';
+    const BACKEND_PREF_KEY = 'ort_backend_pref_v1';
 
     const MODEL_INPUT_SIZE = 640;
+    const CONF_THRESHOLD = 0.15; // 多め検出（15%以上）固定
     const IOU_THRESHOLD = 0.50;
     const PANO_MERGE_IOU = 0.45;
     const MAX_OBJECTS_TILE = 2000;
@@ -370,11 +364,12 @@
     let originalImage = null;
     let currentIsPanoramic = false;
 
-    // ONNX推論・バックエンド状態
+    // ONNX推論・バックエンド状態（WASM自動退避＋端末記憶対応）
     let ortSession = null;
     let activeBackend = null; // 'webgpu' | 'wasm' | null
-    let forceWasmFallback = false;
-    let webgpuErrorReason = '';
+    let forceWasmFallback = (localStorage.getItem(BACKEND_PREF_KEY) === 'wasm');
+    let webgpuVerifiedOk = false;
+    let webgpuErrorReason = forceWasmFallback ? 'この端末はWASM固定で稼働中' : '';
     let wasmBlobUrl = null;
     let prepCanvas = null;
 
@@ -414,6 +409,7 @@
         for(let i=1; i<=5; i++){
             container.innerHTML += `<input type="text" id="customTree${i}" placeholder="追加${i}" style="margin-bottom:5px; width:100%; padding:8px; box-sizing:border-box;">`;
         }
+        updateBackendBadge();
         initDiameterDropdown();
         initPanButtons();
         loadSettings();
@@ -426,19 +422,17 @@
 
     function updateBackendBadge() {
         if (activeBackend === 'webgpu') {
-            backendBadge.innerText = '⚡ WebGPU';
+            backendBadge.innerText = '⚡ WebGPU ⇄';
             backendBadge.className = 'badge gpu-on';
-            backendBadge.onclick = null;
+            backendBadge.onclick = toggleBackendPreference;
         } else if (activeBackend === 'wasm') {
-            backendBadge.innerText = '🐢 WASM';
+            backendBadge.innerText = '🐢 WASM ⇄';
             backendBadge.className = 'badge wasm-on';
-            backendBadge.onclick = webgpuErrorReason
-                ? () => alert(`WASMへ自動切替されました:\n${webgpuErrorReason}`)
-                : null;
+            backendBadge.onclick = toggleBackendPreference;
         } else {
-            backendBadge.innerText = '⚡ WebGPU対応';
-            backendBadge.className = 'badge';
-            backendBadge.onclick = null;
+            backendBadge.innerText = forceWasmFallback ? '🐢 WASM固定 ⇄' : '⚡ WebGPU対応 ⇄';
+            backendBadge.className = forceWasmFallback ? 'badge wasm-on' : 'badge';
+            backendBadge.onclick = toggleBackendPreference;
         }
     }
 
@@ -451,6 +445,33 @@
         }
         activeBackend = null;
         updateBackendBadge();
+    }
+
+    async function toggleBackendPreference() {
+        const isCurrentlyWasm = (activeBackend === 'wasm') || (!activeBackend && forceWasmFallback);
+        const nextMode = isCurrentlyWasm ? 'webgpu' : 'wasm';
+        const reasonNote = webgpuErrorReason ? `\n（状態: ${webgpuErrorReason}）` : '';
+        const msg = (nextMode === 'wasm')
+            ? `推論モードを「🐢 WASM（安定）」へ切り替えますか？\n※この端末では次回以降もWASMを使用します。${reasonNote}`
+            : `推論モードを「⚡ WebGPU（高速）」へ切り替えますか？${reasonNote}`;
+        if (!confirm(msg)) return;
+
+        forceWasmFallback = (nextMode === 'wasm');
+        webgpuVerifiedOk = false;
+        webgpuErrorReason = forceWasmFallback ? '手動でWASMへ切替済み' : '';
+        localStorage.setItem(BACKEND_PREF_KEY, nextMode);
+
+        await releaseCurrentSession();
+        const loadBtn = document.getElementById('btnLoadModel');
+        if (loadBtn) {
+            loadBtn.disabled = false;
+            loadBtn.style.background = '#00897b';
+            loadBtn.innerText = '📥 認識モデル読込（切替反映）';
+        }
+        statusText.innerText = (nextMode === 'wasm')
+            ? '🐢 WASM（安定モード）へ切り替えました。再度AI検知を実行してください'
+            : '⚡ WebGPU（高速モード）へ切り替えました。再度AI検知を実行してください';
+        statusText.style.color = '#1565c0';
     }
 
     function initDiameterDropdown() {
@@ -683,11 +704,9 @@
     }
 
     function estimateBoxSizeAt(x, y) {
-        // ユーザーが手動調整した直後ならそのサイズを引き継ぐ
         if (manualAddSize) {
             return { w: manualAddSize.w, h: manualAddSize.h };
         }
-        // 近傍の既存枠（最大5本）の中央値からサイズを推定
         if (currentBoxes.length > 0) {
             const withDist = currentBoxes.map(b => ({
                 w: b.w,
@@ -749,7 +768,6 @@
         lastAddedBox.x = Math.max(0, Math.min(canvas.width - newW, cx - newW / 2));
         lastAddedBox.y = Math.max(0, Math.min(canvas.height - newH, cy - newH / 2));
 
-        // 調整後のサイズを次回タップへ引き継ぐ
         manualAddSize = { w: newW, h: newH };
         redrawAllBoxes();
         updateAddSizeBarUi();
@@ -1041,7 +1059,7 @@
     }
 
     // ==========================================
-    // 分割ファイル取得・結合（Cache API対応）＆ ONNX WebGPU / WASM 自動切替
+    // 分割ファイル取得・結合（Cache API対応）＆ ONNX WebGPU / WASM 自動退避
     // ==========================================
     async function fetchPartWithCache(url, cacheName) {
         if ('caches' in window) {
@@ -1094,7 +1112,7 @@
 
         const modelBytes = await fetchAndMergeParts(ONNX_MODEL_PARTS, MODEL_CACHE_NAME);
 
-        // 1. WebGPU を優先試行（非対応端末・初期化失敗時は自動WASMへ）
+        // 1. WebGPU を優先試行（非対応・初期化失敗・異常出力端末は自動WASMへ）
         if (!forceWasmFallback) {
             if (!('gpu' in navigator) || !navigator.gpu) {
                 webgpuErrorReason = 'ブラウザがWebGPUに非対応です';
@@ -1255,6 +1273,35 @@
         return applyNms(boxes, IOU_THRESHOLD, MAX_OBJECTS_TILE);
     }
 
+    function inspectYoloxOutputHealth(data, dims) {
+        const numAnchors = dims[1];
+        const numProps = dims[2];
+        let maxObjConf = 0;
+        let hasInvalid = false;
+        for (let i = 0; i < numAnchors; i++) {
+            const v = data[i * numProps + 4];
+            if (!Number.isFinite(v)) {
+                hasInvalid = true;
+                break;
+            }
+            if (v > maxObjConf) maxObjConf = v;
+        }
+        return { hasInvalid, maxObjConf };
+    }
+
+    function disposeOrtResources(inputTensor, results) {
+        if (inputTensor && typeof inputTensor.dispose === 'function') {
+            try { inputTensor.dispose(); } catch (e) {}
+        }
+        if (results) {
+            Object.values(results).forEach(t => {
+                if (t && typeof t.dispose === 'function') {
+                    try { t.dispose(); } catch (e) {}
+                }
+            });
+        }
+    }
+
     async function runInferenceOnCanvas(srcCanvas, confThreshold) {
         await ensureOnnxSession();
         let inputTensor = null;
@@ -1268,24 +1315,58 @@
             const outputData = (typeof outputTensor.getData === 'function')
                 ? await outputTensor.getData()
                 : outputTensor.data;
-            return postprocessYoloxOutput(outputData, outputTensor.dims, srcCanvas.width, srcCanvas.height, confThreshold);
+            const dets = postprocessYoloxOutput(outputData, outputTensor.dims, srcCanvas.width, srcCanvas.height, confThreshold);
+
+            // Android Adreno GPU 等で発生するサイレント異常出力（NaN / 全0 / 0本誤出力）を検知してWASMへ自動退避
+            if (activeBackend === 'webgpu') {
+                const health = inspectYoloxOutputHealth(outputData, outputTensor.dims);
+                if (health.hasInvalid || health.maxObjConf < 0.001) {
+                    disposeOrtResources(inputTensor, results);
+                    inputTensor = null; results = null;
+                    webgpuErrorReason = health.hasInvalid
+                        ? 'WebGPU出力異常(NaN)のためWASMへ自動切替'
+                        : 'WebGPU出力異常(全0)のためWASMへ自動切替';
+                    forceWasmFallback = true;
+                    localStorage.setItem(BACKEND_PREF_KEY, 'wasm');
+                    await releaseCurrentSession();
+                    await ensureOnnxSession();
+                    return await runInferenceOnCanvas(srcCanvas, confThreshold);
+                }
+
+                if (dets.length === 0 && !webgpuVerifiedOk) {
+                    disposeOrtResources(inputTensor, results);
+                    inputTensor = null; results = null;
+                    forceWasmFallback = true;
+                    await releaseCurrentSession();
+                    await ensureOnnxSession();
+                    const wasmDets = await runInferenceOnCanvas(srcCanvas, confThreshold);
+                    if (wasmDets.length > 0) {
+                        webgpuErrorReason = 'WebGPUで0本誤出力（WASMでは正常検知）のため自動切替';
+                        localStorage.setItem(BACKEND_PREF_KEY, 'wasm');
+                        updateBackendBadge();
+                    }
+                    return wasmDets;
+                }
+
+                if (dets.length > 0) webgpuVerifiedOk = true;
+            }
+
+            return dets;
         } catch (err) {
             if (activeBackend === 'webgpu') {
+                disposeOrtResources(inputTensor, results);
+                inputTensor = null; results = null;
                 console.warn('WebGPU runtime error, fallback to wasm:', err);
                 webgpuErrorReason = `WebGPU推論失敗: ${err && err.message ? err.message : String(err)}`;
                 forceWasmFallback = true;
+                localStorage.setItem(BACKEND_PREF_KEY, 'wasm');
                 await releaseCurrentSession();
                 await ensureOnnxSession();
                 return await runInferenceOnCanvas(srcCanvas, confThreshold);
             }
             throw err;
         } finally {
-            if (inputTensor && typeof inputTensor.dispose === 'function') inputTensor.dispose();
-            if (results) {
-                Object.values(results).forEach(t => {
-                    if (t && typeof t.dispose === 'function') t.dispose();
-                });
-            }
+            disposeOrtResources(inputTensor, results);
         }
     }
 
@@ -1326,19 +1407,13 @@
             const tStart = performance.now();
             if (!ortSession) {
                 await ensureOnnxSession();
-                const loadBtn = document.getElementById('btnLoadModel');
-                const modeLabel = (activeBackend === 'webgpu') ? 'WebGPU' : 'WASM';
-                loadBtn.innerText = `✅ 準備完了 (YOLOX-S / ${modeLabel})`;
-                loadBtn.style.background = "#388e3c";
-                loadBtn.disabled = true;
             }
 
-            const selectedThreshold = parseFloat(document.getElementById('rfThresholdSelect')?.value) || 0.25;
             const tiles = buildHorizontalTiles(canvas.width, canvas.height, currentIsPanoramic);
             let finalDetections = [];
 
             if (tiles.length === 1) {
-                finalDetections = await runInferenceOnCanvas(canvas, selectedThreshold);
+                finalDetections = await runInferenceOnCanvas(canvas, CONF_THRESHOLD);
             } else {
                 const allAccepted = [];
                 const tileCanvas = document.createElement('canvas');
@@ -1354,7 +1429,7 @@
                     tileCtx.clearRect(0, 0, t.tw, canvas.height);
                     tileCtx.drawImage(canvas, t.x0, 0, t.tw, canvas.height, 0, 0, t.tw, canvas.height);
 
-                    const dets = await runInferenceOnCanvas(tileCanvas, selectedThreshold);
+                    const dets = await runInferenceOnCanvas(tileCanvas, CONF_THRESHOLD);
                     for (let j = 0; j < dets.length; j++) {
                         const d = dets[j];
                         const gx1 = d.x1 + t.x0;
@@ -1370,6 +1445,13 @@
 
             const elapsedSec = ((performance.now() - tStart) / 1000).toFixed(2);
             const modeLabel = (activeBackend === 'webgpu') ? 'WebGPU' : 'WASM';
+
+            const loadBtn = document.getElementById('btnLoadModel');
+            if (loadBtn) {
+                loadBtn.innerText = `✅ 準備完了 (YOLOX-S / ${modeLabel})`;
+                loadBtn.style.background = "#388e3c";
+                loadBtn.disabled = true;
+            }
 
             ctx.font = '16px Arial';
             currentBoxes = finalDetections.map(d => {
