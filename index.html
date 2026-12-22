@@ -159,6 +159,7 @@
         .viewer3d-box { background: #111827; border: 2px solid #374151; border-radius: 10px; padding: 8px; margin-bottom: 10px; color: #fff; }
         .viewer3d-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 6px; font-size: 0.78em; gap: 4px 8px; }
         #canvas3d { display: block; width: 100%; height: 270px; border-radius: 6px; background: #0f172a; touch-action: none; cursor: grab; }
+        @media (min-width: 600px) { #canvas3d { height: 330px; } }
         #canvas3d:active { cursor: grabbing; }
         #canvas3d.pan-mode { cursor: move; }
         .v3d-btns { display: flex; gap: 5px; margin-top: 6px; }
@@ -183,7 +184,7 @@
 <!-- 1. 写真読込・AI検知・編集・基準設定カード -->
 <div class="card">
     <div class="header-area">
-        <h2>AI検知 <span style="font-size:0.74em; color:#2e7d32;">v0.6.1 枠＆ポール+3D</span></h2>
+        <h2>AI検知 <span style="font-size:0.74em; color:#2e7d32;">v0.6.2 枠＆ポール+3D</span></h2>
         <div class="header-right">
             <span class="badge" id="backendBadge">⚡ WebGPU対応 ⇄</span>
             <button type="button" class="settings-btn" onclick="openSettings()">⚙️ 設定</button>
@@ -298,7 +299,7 @@
     </div>
 
     <div id="jsonEmptyNote" style="font-size:0.82em; color:#666; text-align:center; padding:12px 6px; background:#fafafa; border:1px dashed #ccc; border-radius:8px;">
-        一括計算を実行すると、椪積ごとの3D JSONデータが自動保存され、ここからタップで3D確認・CSV/JSON出力できます。
+        一括計算を実行すると、椪積ごとの3D JSONデータが自動保存され、ここからタップで3D確認・JSON出力できます（CSV出力は丸太材積アプリ側で行います）。
     </div>
 
     <div id="json3dContent" style="display:none;">
@@ -343,14 +344,13 @@
             </div>
             <div class="v3d-btns">
                 <button type="button" class="v3d-btn mode-rotate" id="btnV3dMode" onclick="toggle3DInteractMode()">🔄 回転中（タップで移動）</button>
-                <button type="button" class="v3d-btn zoom-btn" onclick="adjust3DZoom(1.3)">＋ 拡大</button>
-                <button type="button" class="v3d-btn zoom-btn" onclick="adjust3DZoom(0.77)">－ 縮小</button>
+                <button type="button" class="v3d-btn zoom-btn" onclick="adjust3DZoom(1.35)">＋ 拡大</button>
+                <button type="button" class="v3d-btn zoom-btn" onclick="adjust3DZoom(0.74)">－ 縮小</button>
             </div>
         </div>
 
-        <!-- 選択中JSONからの CSV出力（Excelマクロ対応）＆ JSON出力 -->
+        <!-- 3D JSON出力（CSV出力・在庫管理は丸太材積アプリへ集約） -->
         <div class="export-grid">
-            <button type="button" class="btn btn-green full" onclick="exportSelectedCsv()">📄 選択中データ CSV出力（Excelマクロ対応）</button>
             <button type="button" class="btn btn-purple" onclick="exportSelectedJson3D()">🧊 選択中 3D JSON</button>
             <button type="button" class="btn btn-teal" onclick="exportAllJsonBundle()">📦 全件まとめ JSON</button>
         </div>
@@ -2250,7 +2250,7 @@
             schema: JSON_SCHEMA_ID,
             pile_id: pileId,
             app: 'AI検知 (log-detect)',
-            version: '0.6.1',
+            version: '0.6.2',
             timestamp: now.toISOString(),
             frames_linked: 1,
             measurement: {
@@ -2544,7 +2544,7 @@
                 schema: raw.schema || JSON_SCHEMA_ID,
                 pile_id: raw.pile_id || `pile_${getTimestampStr()}`,
                 app: raw.app || 'AI検知 (log-detect)',
-                version: raw.version || '0.6.1',
+                version: raw.version || '0.6.2',
                 timestamp: raw.timestamp || new Date().toISOString(),
                 frames_linked: raw.frames_linked || 1,
                 measurement: {
@@ -2722,31 +2722,6 @@
         render3DViewer();
     }
 
-    // 選択中3D JSONから Excelマクロ完全互換CSV を書き出し（ファイル名：丸太検知-YYYYMMDD-HHMM.csv）
-    function exportSelectedCsv() {
-        const rec = getActiveJsonRecord();
-        if (!rec || !rec.data || !Array.isArray(rec.data.logs) || rec.data.logs.length === 0) {
-            return alert('選択中のデータがありません');
-        }
-        const sp = rec.data.spec || {};
-        const tree = sp.tree || 'スギ';
-        const lenM = sp.length_m || 4;
-
-        let csv = "\ufeff樹種,材長,末口直径,材積,備考\n";
-        rec.data.logs.forEach(l => {
-            const memo = l.manual ? '手動追加' : 'AI推定(YOLOX-S)';
-            csv += `${tree},${lenM},${l.diameter_cm},${l.volume_m3},${memo}\n`;
-        });
-
-        const a = document.createElement("a");
-        const ts = getTimestampStr(new Date());
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-        a.download = `丸太検知-${ts}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-    }
-
     async function shareOrDownloadJson(jsonObj, fileName) {
         const jsonStr = JSON.stringify(jsonObj, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -2786,7 +2761,7 @@
         const bundle = {
             schema: 'forestry-log-pile-3d-bundle/1.0',
             app: 'AI検知 (log-detect)',
-            version: '0.6.1',
+            version: '0.6.2',
             exported_at: new Date().toISOString(),
             count: jsonRecords.length,
             piles: jsonRecords.map(r => r.data)
@@ -2843,8 +2818,8 @@
 
     function clamp3DPan() {
         const cssW = canvas3d.clientWidth || 320, cssH = canvas3d.clientHeight || 270;
-        const maxX = cssW * Math.max(0.6, v3dZoom * 0.9);
-        const maxY = cssH * Math.max(0.6, v3dZoom * 0.7);
+        const maxX = cssW * Math.max(0.8, v3dZoom * 1.15);
+        const maxY = cssH * Math.max(0.8, v3dZoom * 0.85);
         v3dPanX = Math.max(-maxX, Math.min(maxX, v3dPanX));
         v3dPanY = Math.max(-maxY, Math.min(maxY, v3dPanY));
     }
@@ -2860,7 +2835,7 @@
 
     function adjust3DZoom(factor) {
         const prev = v3dZoom;
-        v3dZoom = Math.max(0.5, Math.min(7.5, v3dZoom * factor));
+        v3dZoom = Math.max(0.5, Math.min(16.0, v3dZoom * factor));
         const ratio = v3dZoom / prev;
         v3dPanX *= ratio;
         v3dPanY *= ratio;
@@ -2988,14 +2963,14 @@
             const frontCloser = (fInfo.depth <= bInfo.depth);
             const diaText = (l.diameter_cm !== undefined && l.diameter_cm !== null) ? String(l.diameter_cm) : '';
 
-            // 拡大して手前側の木口が十分な大きさ（直径17px以上）になったら自動で末口径を表示
+            // 拡大して手前側の木口が読める大きさ（直径12px以上）になったら小径木も含め自動で末口径を表示
             let frontLabel = null, backLabel = null;
             if (diaText) {
-                if (frontCloser && fInfo.minDim >= 17 && fInfo.cx > -20 && fInfo.cx < cssW + 20 && fInfo.cy > -20 && fInfo.cy < cssH + 20) {
-                    frontLabel = { text: diaText, cx: fInfo.cx, cy: fInfo.cy, fontPx: Math.max(9, Math.min(20, Math.round(fInfo.minDim * 0.46))) };
+                if (frontCloser && fInfo.minDim >= 12 && fInfo.cx > -20 && fInfo.cx < cssW + 20 && fInfo.cy > -20 && fInfo.cy < cssH + 20) {
+                    frontLabel = { text: diaText, cx: fInfo.cx, cy: fInfo.cy, minDim: fInfo.minDim, fontPx: Math.max(8, Math.min(22, Math.round(fInfo.minDim * 0.48))) };
                     diaLabelCount++;
-                } else if (!frontCloser && bInfo.minDim >= 17 && bInfo.cx > -20 && bInfo.cx < cssW + 20 && bInfo.cy > -20 && bInfo.cy < cssH + 20) {
-                    backLabel = { text: diaText, cx: bInfo.cx, cy: bInfo.cy, fontPx: Math.max(9, Math.min(20, Math.round(bInfo.minDim * 0.46))) };
+                } else if (!frontCloser && bInfo.minDim >= 12 && bInfo.cx > -20 && bInfo.cx < cssW + 20 && bInfo.cy > -20 && bInfo.cy < cssH + 20) {
+                    backLabel = { text: diaText, cx: bInfo.cx, cy: bInfo.cy, minDim: bInfo.minDim, fontPx: Math.max(8, Math.min(22, Math.round(bInfo.minDim * 0.48))) };
                     diaLabelCount++;
                 }
             }
@@ -3017,8 +2992,8 @@
 
             if (f.label) {
                 ctx3d.font = `bold ${f.label.fontPx}px Arial`;
-                ctx3d.lineWidth = 2.4;
-                ctx3d.strokeStyle = 'rgba(255, 250, 235, 0.88)';
+                ctx3d.lineWidth = f.label.minDim < 16 ? 1.8 : 2.4;
+                ctx3d.strokeStyle = 'rgba(255, 250, 235, 0.90)';
                 ctx3d.strokeText(f.label.text, f.label.cx, f.label.cy + 0.5);
                 ctx3d.fillStyle = '#26140c';
                 ctx3d.fillText(f.label.text, f.label.cx, f.label.cy + 0.5);
