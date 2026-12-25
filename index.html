@@ -176,6 +176,39 @@
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); z-index: 99; overflow-y: auto; }
         .modal-content { background: white; margin: 6% auto; padding: 16px; width: 92%; max-width: 410px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); box-sizing: border-box; }
         .close-btn { background: #666; color: white; width: 100%; padding: 10px; border: none; border-radius: 6px; margin-top: 12px; cursor: pointer; }
+        
+        /* 2枚つなぎ（ポール目印横連結）起動ボタン ＆ 専用モーダル */
+        .stitch-launch-btn { padding: 9px 8px; font-size: 0.88rem; margin-bottom: 8px; background: #d84315; box-shadow: 0 1px 4px rgba(216,67,21,0.22); }
+        .stitch-modal-content { background: white; margin: 2.5% auto; padding: 14px; width: 96%; max-width: 560px; border-radius: 12px; text-align: left; box-shadow: 0 4px 18px rgba(0,0,0,0.28); box-sizing: border-box; }
+        .st-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d84315; padding-bottom: 6px; margin-bottom: 10px; gap: 6px; }
+        .st-head h3 { margin: 0; font-size: 0.98em; color: #bf360c; }
+        .st-close-x { background: #757575; color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-weight: bold; font-size: 0.84em; cursor: pointer; }
+        .st-pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .st-slot { background: #fff8e1; border: 1.5px solid #ffcc80; border-radius: 8px; padding: 7px; }
+        .st-slot.loaded { background: #e8f5e9; border-color: #81c784; }
+        .st-slot-title { display: flex; justify-content: space-between; align-items: center; font-size: 0.78em; font-weight: bold; color: #5d4037; margin-bottom: 5px; }
+        .st-slot-btns { display: flex; gap: 4px; }
+        .st-slot-btn { flex: 1; padding: 7px 3px; border: none; border-radius: 5px; font-weight: bold; font-size: 0.78em; color: #fff; cursor: pointer; text-align: center; touch-action: manipulation; white-space: nowrap; }
+        .st-step-tabs { display: flex; gap: 5px; margin-bottom: 8px; }
+        .st-step-tab { flex: 1; padding: 8px 3px; border: 2px solid #bcaaa4; border-radius: 7px; background: #fff; color: #5d4037; font-weight: bold; font-size: 0.8em; cursor: pointer; text-align: center; touch-action: manipulation; white-space: nowrap; }
+        .st-step-tab.active { background: #d84315; color: #fff; border-color: #bf360c; }
+        .st-step-tab:disabled { opacity: 0.42; cursor: not-allowed; }
+        .st-guide { font-size: 0.8em; font-weight: bold; color: #bf360c; background: #fbe9e7; border: 1px solid #ffab91; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; text-align: center; line-height: 1.4; }
+        .st-canvas-wrap { position: relative; width: 100%; border-radius: 8px; overflow: hidden; background: #111; text-align: center; min-height: 190px; margin-bottom: 8px; border: 1px solid #ccc; }
+        canvas#stitchCanvas { max-width: 100%; height: auto; display: block; margin: 0 auto; touch-action: none; cursor: crosshair; transform-origin: center center; }
+        .st-zoom-row { display: flex; gap: 6px; margin-bottom: 8px; }
+        .st-zoom-row .btn { margin-bottom: 0; padding: 8px 6px; font-size: 0.84rem; flex: 1; }
+        #stZoomControls { display: none; gap: 5px; margin-bottom: 8px; padding: 7px; background: #e3f2fd; border: 1px solid #90caf9; border-radius: 8px; }
+        .st-preview-box { display: none; background: #fff3e0; border: 1.5px solid #ffb74d; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 0.8em; }
+        .st-slider-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: bold; color: #5d4037; }
+        .st-slider-row input[type="range"] { flex: 1; accent-color: #d84315; }
+        .st-chk-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; color: #5d4037; font-weight: bold; margin-bottom: 4px; }
+        .st-chk-row label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+        .st-chk-row input { accent-color: #d84315; width: 16px; height: 16px; margin: 0; }
+        .st-meta-line { font-size: 0.9em; color: #2e7d32; font-weight: bold; text-align: center; margin-top: 4px; }
+        .st-footer-btns { display: flex; gap: 8px; margin-top: 8px; }
+        .st-footer-btns .btn { margin-bottom: 0; padding: 11px 6px; font-size: 0.9rem; }
+
         .license-note { text-align: center; font-size: 0.72em; color: #8d6e63; margin-top: 8px; }
     </style>
 </head>
@@ -184,7 +217,7 @@
 <!-- 1. 写真読込・AI検知・編集・基準設定カード -->
 <div class="card">
     <div class="header-area">
-        <h2>AI検知 <span style="font-size:0.74em; color:#2e7d32;">v1.0 枠＆ポール+3D</span></h2>
+        <h2>AI検知 <span style="font-size:0.74em; color:#2e7d32;">v1.1 2枚つなぎ+3D</span></h2>
         <div class="header-right">
             <span class="badge" id="backendBadge">⚡ WebGPU対応 ⇄</span>
             <button type="button" class="settings-btn" onclick="openSettings()">⚙️ 設定</button>
@@ -203,6 +236,9 @@
             <input type="file" id="imageInputFile" accept="image/*" style="display: none;">
         </label>
     </div>
+
+    <!-- 2枚つなぎ起動ボタン（長い椪積を左右2枚＋ポール目印で横連結） -->
+    <button type="button" class="btn stitch-launch-btn" onclick="openStitchModal()">🔗 2枚つなぎ（ポール目印で横連結）</button>
 
     <!-- ② 操作フロー2段目：計測基準2モード切替（枠基準 / ポール基準） -->
     <div class="calib-mode-bar">
@@ -456,6 +492,86 @@
     </div>
 </div>
 
+<!-- 🔗 2枚つなぎ（ポール基準 横連結）モーダル -->
+<div id="stitchModal" class="modal" style="z-index: 120;">
+    <div class="stitch-modal-content">
+        <div class="st-head">
+            <h3>🔗 2枚つなぎ（ポール目印で横連結）</h3>
+            <button type="button" class="st-close-x" onclick="closeStitchModal()">✕ 閉じる</button>
+        </div>
+
+        <!-- 左写真・右写真の撮影 / 選択スロット -->
+        <div class="st-pair-grid">
+            <div class="st-slot" id="stSlotLeft">
+                <div class="st-slot-title"><span>◀ 左写真</span><span id="stLeftBadge" style="color:#888;">未読込</span></div>
+                <div class="st-slot-btns">
+                    <label class="st-slot-btn" style="background:#1565c0;">📸 撮影<input type="file" id="stInputLeftCam" accept="image/*" capture="environment" style="display:none;"></label>
+                    <label class="st-slot-btn" style="background:#0288d1;">🖼️ 選択<input type="file" id="stInputLeftFile" accept="image/*" style="display:none;"></label>
+                </div>
+            </div>
+            <div class="st-slot" id="stSlotRight">
+                <div class="st-slot-title"><span>右写真 ▶</span><span id="stRightBadge" style="color:#888;">未読込</span></div>
+                <div class="st-slot-btns">
+                    <label class="st-slot-btn" style="background:#1565c0;">📸 撮影<input type="file" id="stInputRightCam" accept="image/*" capture="environment" style="display:none;"></label>
+                    <label class="st-slot-btn" style="background:#0288d1;">🖼️ 選択<input type="file" id="stInputRightFile" accept="image/*" style="display:none;"></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ステップタブ（①左のポール → ②右のポール → ③合成プレビュー） -->
+        <div class="st-step-tabs">
+            <button type="button" class="st-step-tab active" id="stTabLeft" onclick="setStitchStep('left')">① 左のポール</button>
+            <button type="button" class="st-step-tab" id="stTabRight" onclick="setStitchStep('right')">② 右のポール</button>
+            <button type="button" class="st-step-tab" id="stTabPreview" onclick="setStitchStep('preview')" disabled>③ 合成確認</button>
+        </div>
+
+        <div class="st-guide" id="stGuideText">
+            中央付近にポールを寝かせ、左右の両方にポールが写る2枚を撮影または選択してください
+        </div>
+
+        <div class="st-canvas-wrap">
+            <canvas id="stitchCanvas"></canvas>
+        </div>
+
+        <!-- 拡大ボタン＆次へボタン行（①②のポール合わせ時） -->
+        <div class="st-zoom-row" id="stPoleActionRow">
+            <button type="button" class="btn btn-blue" id="stBtnToggleZoom" onclick="toggleStitchZoom()">🔍 拡大して合わせる</button>
+            <button type="button" class="btn btn-orange" id="stBtnNextStep" onclick="goNextStitchStep()" disabled>次へ ▶</button>
+        </div>
+
+        <!-- 拡大操作パネル（＋ － ← → ↑ ↓） -->
+        <div id="stZoomControls">
+            <button type="button" class="zoom-ctrl-btn zoom-pm" onclick="adjustStitchZoom(0.5)" aria-label="拡大">＋</button>
+            <button type="button" class="zoom-ctrl-btn zoom-pm" onclick="adjustStitchZoom(-0.5)" aria-label="縮小">－</button>
+            <button type="button" class="zoom-ctrl-btn" data-stpan="left" aria-label="左へ移動">←</button>
+            <button type="button" class="zoom-ctrl-btn" data-stpan="right" aria-label="右へ移動">→</button>
+            <button type="button" class="zoom-ctrl-btn" data-stpan="up" aria-label="上へ移動">↑</button>
+            <button type="button" class="zoom-ctrl-btn" data-stpan="down" aria-label="下へ移動">↓</button>
+        </div>
+
+        <!-- ③ 合成プレビュー専用オプション -->
+        <div class="st-preview-box" id="stPreviewControls">
+            <div class="st-slider-row">
+                <span>✂️ つなぎ目:</span>
+                <input type="range" id="stSeamSlider" min="-100" max="100" value="0" oninput="onStitchPreviewOptionChanged()">
+                <span id="stSeamVal" style="min-width:44px; text-align:right;">中央</span>
+            </div>
+            <div class="st-chk-row">
+                <label><input type="checkbox" id="stLevelPoleChk" checked onchange="onStitchPreviewOptionChanged()">📐 ポールを水平補正</label>
+                <label><input type="checkbox" id="stGhostChk" onchange="onStitchPreviewOptionChanged()">👻 重ね確認(半透明)</label>
+                <label><input type="checkbox" id="stSeamLineChk" checked onchange="onStitchPreviewOptionChanged()">✂️ 境界線表示</label>
+            </div>
+            <div class="st-meta-line" id="stMetaLine">-</div>
+        </div>
+
+        <!-- 下部アクション -->
+        <div class="st-footer-btns">
+            <button type="button" class="btn btn-gray" style="flex:0.75;" onclick="resetStitchSession()">🗑️ クリア</button>
+            <button type="button" class="btn btn-green" id="stBtnApply" style="flex:1.65;" onclick="applyStitchedImageToMain()" disabled>✅ この合成画像を使う（ポール自動セット）</button>
+        </div>
+    </div>
+</div>
+
 <script>
     // ==========================================
     // YOLOX-S ONNX 推論設定（WebGPU優先 + WASM自動退避 / 2分割ローカル結合 / パノラマ自動分割）
@@ -583,6 +699,7 @@
         updateBackendBadge();
         initDiameterDropdown();
         initPanButtons();
+        initStitchModule();
         init3DViewerEvents();
         loadSettings();
         loadLastParams();
@@ -2250,7 +2367,7 @@
             schema: JSON_SCHEMA_ID,
             pile_id: pileId,
             app: 'AI検知 (log-detect)',
-            version: '0.6.2',
+            version: '1.1',
             timestamp: now.toISOString(),
             frames_linked: 1,
             measurement: {
@@ -2544,7 +2661,7 @@
                 schema: raw.schema || JSON_SCHEMA_ID,
                 pile_id: raw.pile_id || `pile_${getTimestampStr()}`,
                 app: raw.app || 'AI検知 (log-detect)',
-                version: raw.version || '0.6.2',
+                version: raw.version || '1.1',
                 timestamp: raw.timestamp || new Date().toISOString(),
                 frames_linked: raw.frames_linked || 1,
                 measurement: {
@@ -2761,7 +2878,7 @@
         const bundle = {
             schema: 'forestry-log-pile-3d-bundle/1.0',
             app: 'AI検知 (log-detect)',
-            version: '0.6.2',
+            version: '1.1',
             exported_at: new Date().toISOString(),
             count: jsonRecords.length,
             piles: jsonRecords.map(r => r.data)
@@ -3057,6 +3174,655 @@
             options.forEach(t => sel.appendChild(new Option(t, t)));
             if(options.includes(currentVal)) sel.value = currentVal;
         });
+    }
+
+    // ==========================================
+    // 🔗 2枚つなぎ（ポール2点目印による横連結）モジュール
+    // ==========================================
+    const stCanvas = document.getElementById('stitchCanvas');
+    const stCtx = stCanvas ? stCanvas.getContext('2d', { willReadFrequently: true }) : null;
+
+    let stLeftImg = null;   // { canvas, w, h, pts: [{x,y},{x,y}] }
+    let stRightImg = null;  // { canvas, w, h, pts: [{x,y},{x,y}] }
+    let stStep = 'left';    // 'left' | 'right' | 'preview'
+    let stDragIdx = -1;
+    let stActivePtrId = null;
+
+    let stZoomOpen = false;
+    let stZoomScale = 1.0;
+    let stPanX = 0;
+    let stPanY = 0;
+    let stPanTimer = null;
+
+    let stLastBuilt = null; // { canvas, pole0, pole1, meta }
+
+    function initStitchModule() {
+        const bindFile = (id, side) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', (e) => handleStitchFileUpload(e, side));
+        };
+        bindFile('stInputLeftCam', 'left');
+        bindFile('stInputLeftFile', 'left');
+        bindFile('stInputRightCam', 'right');
+        bindFile('stInputRightFile', 'right');
+
+        document.querySelectorAll('[data-stpan]').forEach(btn => {
+            const dir = btn.getAttribute('data-stpan');
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                panStitchView(dir);
+                stopStitchPanRepeat();
+                stPanTimer = setInterval(() => panStitchView(dir), 110);
+            });
+            btn.addEventListener('pointerup', stopStitchPanRepeat);
+            btn.addEventListener('pointerleave', stopStitchPanRepeat);
+            btn.addEventListener('pointercancel', stopStitchPanRepeat);
+            btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        });
+
+        if (stCanvas) {
+            stCanvas.addEventListener('pointerdown', onStitchPointerDown);
+            stCanvas.addEventListener('pointermove', onStitchPointerMove);
+            stCanvas.addEventListener('pointerup', onStitchPointerEnd);
+            stCanvas.addEventListener('pointercancel', onStitchPointerEnd);
+        }
+    }
+
+    function openStitchModal() {
+        document.getElementById('stitchModal').style.display = 'block';
+        updateStitchUi();
+        renderStitchCanvas();
+    }
+
+    function closeStitchModal() {
+        stopStitchPanRepeat();
+        document.getElementById('stitchModal').style.display = 'none';
+    }
+
+    function resetStitchSession() {
+        stLeftImg = null;
+        stRightImg = null;
+        stLastBuilt = null;
+        stStep = 'left';
+        stDragIdx = -1;
+        stActivePtrId = null;
+        document.getElementById('stSeamSlider').value = 0;
+        document.getElementById('stGhostChk').checked = false;
+        resetStitchZoom();
+        updateStitchUi();
+        renderStitchCanvas();
+    }
+
+    function handleStitchFileUpload(e, side) {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                // iPhoneメモリ対策：1枚あたり長辺最大1920pxに正規化（2枚連結しても3600pxパノラマ解像度を確保）
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                const maxSide = 1920;
+                const scale = Math.min(1, maxSide / Math.max(w, h));
+                w = Math.max(1, Math.round(w * scale));
+                h = Math.max(1, Math.round(h * scale));
+
+                const off = document.createElement('canvas');
+                off.width = w; off.height = h;
+                const octx = off.getContext('2d');
+                octx.imageSmoothingEnabled = true;
+                octx.imageSmoothingQuality = 'high';
+                octx.drawImage(img, 0, 0, w, h);
+
+                // ポールは左写真では右下寄り、右写真では左下寄りに写りやすいため初期配置を最適化
+                const initPts = (side === 'left')
+                    ? [{ x: Math.round(w * 0.62), y: Math.round(h * 0.78) }, { x: Math.round(w * 0.88), y: Math.round(h * 0.78) }]
+                    : [{ x: Math.round(w * 0.12), y: Math.round(h * 0.78) }, { x: Math.round(w * 0.38), y: Math.round(h * 0.78) }];
+
+                const obj = { canvas: off, w, h, pts: initPts };
+                if (side === 'left') stLeftImg = obj;
+                else stRightImg = obj;
+
+                stLastBuilt = null;
+                resetStitchZoom();
+                setStitchStep(side);
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function setStitchStep(step) {
+        if (step === 'preview' && (!stLeftImg || !stRightImg)) return;
+        stStep = step;
+        stDragIdx = -1;
+        stActivePtrId = null;
+        resetStitchZoom();
+        updateStitchUi();
+        renderStitchCanvas();
+    }
+
+    function goNextStitchStep() {
+        if (stStep === 'left') {
+            if (stRightImg) setStitchStep('right');
+            else alert('先に「右写真 ▶」を撮影または選択してください');
+        } else if (stStep === 'right') {
+            if (stLeftImg && stRightImg) setStitchStep('preview');
+            else alert('先に「◀ 左写真」を撮影または選択してください');
+        }
+    }
+
+    function updateStitchUi() {
+        const hasL = !!stLeftImg;
+        const hasR = !!stRightImg;
+        const hasBoth = hasL && hasR;
+
+        document.getElementById('stSlotLeft').classList.toggle('loaded', hasL);
+        document.getElementById('stSlotRight').classList.toggle('loaded', hasR);
+        document.getElementById('stLeftBadge').innerText = hasL ? `✅ ${stLeftImg.w}×${stLeftImg.h}` : '未読込';
+        document.getElementById('stLeftBadge').style.color = hasL ? '#2e7d32' : '#888';
+        document.getElementById('stRightBadge').innerText = hasR ? `✅ ${stRightImg.w}×${stRightImg.h}` : '未読込';
+        document.getElementById('stRightBadge').style.color = hasR ? '#2e7d32' : '#888';
+
+        document.getElementById('stTabLeft').classList.toggle('active', stStep === 'left');
+        document.getElementById('stTabRight').classList.toggle('active', stStep === 'right');
+        document.getElementById('stTabPreview').classList.toggle('active', stStep === 'preview');
+        document.getElementById('stTabPreview').disabled = !hasBoth;
+
+        document.getElementById('stPoleActionRow').style.display = (stStep === 'preview') ? 'none' : 'flex';
+        document.getElementById('stPreviewControls').style.display = (stStep === 'preview') ? 'block' : 'none';
+        document.getElementById('stBtnApply').disabled = !hasBoth;
+
+        const nextBtn = document.getElementById('stBtnNextStep');
+        if (stStep === 'left') {
+            nextBtn.innerText = '次へ：② 右のポール ▶';
+            nextBtn.disabled = !hasR;
+        } else if (stStep === 'right') {
+            nextBtn.innerText = '次へ：③ 合成確認 ▶';
+            nextBtn.disabled = !hasBoth;
+        }
+
+        const guide = document.getElementById('stGuideText');
+        if (stStep === 'left') {
+            guide.innerText = hasL
+                ? '① 左写真：赤い「①」をポール左端、青い「②」をポール右端へ合わせてください（拡大ボタン併用可）'
+                : '「◀ 左写真」を撮影または選択してください（ポールの両端が写るように撮影）';
+        } else if (stStep === 'right') {
+            guide.innerText = hasR
+                ? '② 右写真：同じポールの左端に「①」、右端に「②」を合わせてください（拡大ボタン併用可）'
+                : '「右写真 ▶」を撮影または選択してください（左写真と同じポールが写るように撮影）';
+        } else {
+            guide.innerText = '③ 合成プレビュー：つなぎ目に違和感があればスライダーで位置を逃がし、「✅ この合成画像を使う」を押してください';
+        }
+    }
+
+    // 拡大・移動（2枚つなぎモーダル用）
+    function toggleStitchZoom() {
+        const cur = (stStep === 'left') ? stLeftImg : (stStep === 'right' ? stRightImg : null);
+        if (!cur) return alert('先に写真を読み込んでください');
+        if (!stZoomOpen) {
+            stZoomOpen = true;
+            stZoomScale = 2.4;
+            const baseW = stCanvas.offsetWidth || 300;
+            const baseH = stCanvas.offsetHeight || 220;
+            // ポールの中心付近が視野の中央に来るように初期パンを自動調整
+            const midX = (cur.pts[0].x + cur.pts[1].x) / 2 / cur.w;
+            const midY = (cur.pts[0].y + cur.pts[1].y) / 2 / cur.h;
+            stPanX = Math.round((0.5 - midX) * baseW * stZoomScale);
+            stPanY = Math.round((0.5 - midY) * baseH * stZoomScale);
+            clampStitchPan();
+            applyStitchZoomTransform();
+            renderStitchCanvas();
+            document.getElementById('stZoomControls').style.display = 'flex';
+            const btn = document.getElementById('stBtnToggleZoom');
+            btn.innerText = '🔍 拡大を戻す';
+            btn.style.background = '#e65100';
+        } else {
+            resetStitchZoom();
+        }
+    }
+
+    function resetStitchZoom() {
+        stopStitchPanRepeat();
+        stZoomOpen = false;
+        stZoomScale = 1.0;
+        stPanX = 0;
+        stPanY = 0;
+        applyStitchZoomTransform();
+        const ctrl = document.getElementById('stZoomControls');
+        if (ctrl) ctrl.style.display = 'none';
+        const btn = document.getElementById('stBtnToggleZoom');
+        if (btn) {
+            btn.innerText = '🔍 拡大して合わせる';
+            btn.style.background = '#1565c0';
+        }
+        if (stStep !== 'preview') renderStitchCanvas();
+    }
+
+    function adjustStitchZoom(delta) {
+        stZoomScale = Math.max(1.0, Math.min(6.0, Math.round((stZoomScale + delta) * 10) / 10));
+        clampStitchPan();
+        applyStitchZoomTransform();
+        renderStitchCanvas();
+    }
+
+    function panStitchView(dir) {
+        if (stZoomScale <= 1.0) return;
+        const bw = stCanvas.offsetWidth || 300, bh = stCanvas.offsetHeight || 220;
+        const sx = Math.max(32, bw * 0.15), sy = Math.max(32, bh * 0.15);
+        if (dir === 'left') stPanX += sx;
+        if (dir === 'right') stPanX -= sx;
+        if (dir === 'up') stPanY += sy;
+        if (dir === 'down') stPanY -= sy;
+        clampStitchPan();
+        applyStitchZoomTransform();
+    }
+
+    function clampStitchPan() {
+        const bw = stCanvas.offsetWidth || 0, bh = stCanvas.offsetHeight || 0;
+        const mx = Math.max(0, (bw * stZoomScale - bw) / 2);
+        const my = Math.max(0, (bh * stZoomScale - bh) / 2);
+        stPanX = Math.max(-mx, Math.min(mx, stPanX));
+        stPanY = Math.max(-my, Math.min(my, stPanY));
+    }
+
+    function applyStitchZoomTransform() {
+        if (!stCanvas) return;
+        stCanvas.style.transform = (stZoomScale <= 1.0) ? '' : `translate(${stPanX}px, ${stPanY}px) scale(${stZoomScale})`;
+    }
+
+    function stopStitchPanRepeat() {
+        if (stPanTimer) { clearInterval(stPanTimer); stPanTimer = null; }
+    }
+
+    // 十字マーカー描画（①赤・②青の番号付きで左右の端間違いを防止）
+    function drawStitchPoleOverlay(targetCtx, pts, cw, ch) {
+        const p0 = pts[0], p1 = pts[1];
+        const uiScale = 1 / Math.pow(stZoomScale, 0.75);
+        const baseDim = Math.min(cw, ch);
+
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.moveTo(p0.x, p0.y); targetCtx.lineTo(p1.x, p1.y);
+        targetCtx.strokeStyle = 'rgba(255,255,255,0.92)';
+        targetCtx.lineWidth = Math.max(2.5, 6 * uiScale);
+        targetCtx.stroke();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(p0.x, p0.y); targetCtx.lineTo(p1.x, p1.y);
+        targetCtx.strokeStyle = '#ffeb3b';
+        targetCtx.lineWidth = Math.max(1.5, 3 * uiScale);
+        targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+
+        [p0, p1].forEach((pt, idx) => {
+            const isDrag = (stDragIdx === idx);
+            const arm = Math.max(14, (isDrag ? Math.max(46, baseDim * 0.065) : Math.max(34, baseDim * 0.05)) * uiScale);
+            const color = (idx === 0) ? '#e53935' : '#1e88e5';
+
+            targetCtx.lineCap = 'round';
+            targetCtx.beginPath();
+            targetCtx.moveTo(pt.x - arm, pt.y); targetCtx.lineTo(pt.x + arm, pt.y);
+            targetCtx.moveTo(pt.x, pt.y - arm); targetCtx.lineTo(pt.x, pt.y + arm);
+            targetCtx.strokeStyle = '#ffffff';
+            targetCtx.lineWidth = Math.max(3.5, 8 * uiScale);
+            targetCtx.stroke();
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(pt.x - arm, pt.y); targetCtx.lineTo(pt.x + arm, pt.y);
+            targetCtx.moveTo(pt.x, pt.y - arm); targetCtx.lineTo(pt.x, pt.y + arm);
+            targetCtx.strokeStyle = isDrag ? '#ff9100' : color;
+            targetCtx.lineWidth = Math.max(1.8, 4 * uiScale);
+            targetCtx.stroke();
+
+            targetCtx.beginPath();
+            targetCtx.arc(pt.x, pt.y, Math.max(5, (isDrag ? 14 : 10) * uiScale), 0, 2 * Math.PI);
+            targetCtx.strokeStyle = '#ffffff';
+            targetCtx.lineWidth = Math.max(1.2, 2.5 * uiScale);
+            targetCtx.stroke();
+
+            targetCtx.beginPath();
+            targetCtx.arc(pt.x, pt.y, Math.max(1.8, 3 * uiScale), 0, 2 * Math.PI);
+            targetCtx.fillStyle = '#00e676';
+            targetCtx.fill();
+
+            // 番号バッジ（① / ②）
+            const br = Math.max(10, 15 * uiScale);
+            const bx = pt.x + arm * 0.58;
+            const by = Math.max(br + 4, pt.y - arm * 0.58);
+            targetCtx.beginPath();
+            targetCtx.arc(bx, by, br, 0, 2 * Math.PI);
+            targetCtx.fillStyle = color;
+            targetCtx.fill();
+            targetCtx.lineWidth = Math.max(1.2, 2 * uiScale);
+            targetCtx.strokeStyle = '#ffffff';
+            targetCtx.stroke();
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.font = `bold ${Math.max(11, Math.round(16 * uiScale))}px Arial`;
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillText(idx === 0 ? '1' : '2', bx, by + 0.5);
+        });
+        targetCtx.restore();
+    }
+
+    function getStitchCanvasCoords(clientX, clientY) {
+        const rect = stCanvas.getBoundingClientRect();
+        return {
+            x: Math.max(0, Math.min(stCanvas.width, (clientX - rect.left) * (stCanvas.width / rect.width))),
+            y: Math.max(0, Math.min(stCanvas.height, (clientY - rect.top) * (stCanvas.height / rect.height)))
+        };
+    }
+
+    function onStitchPointerDown(e) {
+        if (stStep === 'preview') return;
+        const cur = (stStep === 'left') ? stLeftImg : stRightImg;
+        if (!cur) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+        const pos = getStitchCanvasCoords(e.clientX, e.clientY);
+        const d0 = Math.hypot(pos.x - cur.pts[0].x, pos.y - cur.pts[0].y);
+        const d1 = Math.hypot(pos.x - cur.pts[1].x, pos.y - cur.pts[1].y);
+        const hitR = Math.max(36, Math.max(90, Math.min(cur.w, cur.h) * 0.16) / stZoomScale);
+
+        if (d0 <= d1 && d0 < hitR) stDragIdx = 0;
+        else if (d1 < d0 && d1 < hitR) stDragIdx = 1;
+        else return;
+
+        e.preventDefault();
+        stActivePtrId = e.pointerId;
+        try { stCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+        cur.pts[stDragIdx] = { x: pos.x, y: pos.y };
+        stLastBuilt = null;
+        renderStitchCanvas();
+    }
+
+    function onStitchPointerMove(e) {
+        if (stDragIdx === -1 || e.pointerId !== stActivePtrId) return;
+        const cur = (stStep === 'left') ? stLeftImg : stRightImg;
+        if (!cur) return;
+        e.preventDefault();
+        const pos = getStitchCanvasCoords(e.clientX, e.clientY);
+        cur.pts[stDragIdx] = { x: pos.x, y: pos.y };
+        renderStitchCanvas();
+    }
+
+    function onStitchPointerEnd(e) {
+        if (stActivePtrId === null || e.pointerId !== stActivePtrId) return;
+        stDragIdx = -1;
+        stActivePtrId = null;
+        renderStitchCanvas();
+    }
+
+    function onStitchPreviewOptionChanged() {
+        const val = parseInt(document.getElementById('stSeamSlider').value, 10) || 0;
+        document.getElementById('stSeamVal').innerText = (val === 0) ? '中央' : (val > 0 ? `右+${val}%` : `左${val}%`);
+        if (stStep === 'preview') renderStitchCanvas();
+    }
+
+    // 2点ポール基準の相似変換＋ポール水平補正＋フェザー横連結合成
+    function buildStitchedComposite(forPreview) {
+        if (!stLeftImg || !stRightImg) return null;
+
+        // 向きを自動統一（横置きポールなら左→右、縦置きポールなら上→下に揃え180度反転事故を防止）
+        const normPair = (pts) => {
+            const p0 = pts[0], p1 = pts[1];
+            const dx = p1.x - p0.x, dy = p1.y - p0.y;
+            if (Math.abs(dx) >= Math.abs(dy)) {
+                return (p0.x <= p1.x) ? [p0, p1] : [p1, p0];
+            }
+            return (p0.y <= p1.y) ? [p0, p1] : [p1, p0];
+        };
+
+        const [l0, l1] = normPair(stLeftImg.pts);
+        const [r0, r1] = normPair(stRightImg.pts);
+        const lLen = Math.hypot(l1.x - l0.x, l1.y - l0.y);
+        const rLen = Math.hypot(r1.x - r0.x, r1.y - r0.y);
+        if (lLen < 8 || rLen < 8) return null;
+
+        const angL = Math.atan2(l1.y - l0.y, l1.x - l0.x);
+        const angR = Math.atan2(r1.y - r0.y, r1.x - r0.x);
+        const levelPole = document.getElementById('stLevelPoleChk').checked;
+        const seamRatio = (parseInt(document.getElementById('stSeamSlider').value, 10) || 0) / 100;
+        const ghostMode = forPreview && document.getElementById('stGhostChk').checked;
+        const showSeamLine = forPreview && document.getElementById('stSeamLineChk').checked;
+
+        // 左写真変換 T_L（levelPole時はポールを水平にする回転を適用）
+        const rotL = (levelPole && Math.abs(l1.x - l0.x) >= Math.abs(l1.y - l0.y)) ? -angL : 0;
+        const aL = Math.cos(rotL), bL = Math.sin(rotL);
+        const txL = -(aL * l0.x - bL * l0.y);
+        const tyL = -(bL * l0.x + aL * l0.y);
+
+        // 右写真変換 T_R（r0 -> T_L(l0), r1 -> T_L(l1) に厳密一致）
+        const scaleR = lLen / rLen;
+        const rotR = (angL + rotL) - angR;
+        const aR = scaleR * Math.cos(rotR), bR = scaleR * Math.sin(rotR);
+        const txR = -(aR * r0.x - bR * r0.y);
+        const tyR = -(bR * r0.x + aR * r0.y);
+
+        const applyTf = (a, b, tx, ty, x, y) => ({ x: a * x - b * y + tx, y: b * x + a * y + ty });
+        const corners = [
+            applyTf(aL, bL, txL, tyL, 0, 0), applyTf(aL, bL, txL, tyL, stLeftImg.w, 0),
+            applyTf(aL, bL, txL, tyL, 0, stLeftImg.h), applyTf(aL, bL, txL, tyL, stLeftImg.w, stLeftImg.h),
+            applyTf(aR, bR, txR, tyR, 0, 0), applyTf(aR, bR, txR, tyR, stRightImg.w, 0),
+            applyTf(aR, bR, txR, tyR, 0, stRightImg.h), applyTf(aR, bR, txR, tyR, stRightImg.w, stRightImg.h)
+        ];
+
+        const minX = Math.min(...corners.map(p => p.x));
+        const maxX = Math.max(...corners.map(p => p.x));
+        const minY = Math.min(...corners.map(p => p.y));
+        const maxY = Math.max(...corners.map(p => p.y));
+        const worldW = Math.max(1, maxX - minX);
+        const worldH = Math.max(1, maxY - minY);
+
+        // パノラマ出力制限（AI検知の自動分割パイプラインと同一上限）
+        const maxLong = forPreview ? 1800 : 3600;
+        const maxShort = forPreview ? 900 : 1200;
+        const maxPixels = forPreview ? 1600000 : 4200000;
+        let outScale = Math.min(1, maxLong / Math.max(worldW, worldH), maxShort / Math.min(worldW, worldH));
+        if ((worldW * outScale) * (worldH * outScale) > maxPixels) {
+            outScale *= Math.sqrt(maxPixels / ((worldW * outScale) * (worldH * outScale)));
+        }
+
+        const outW = Math.max(2, Math.round(worldW * outScale));
+        const outH = Math.max(2, Math.round(worldH * outScale));
+
+        const outC = document.createElement('canvas');
+        outC.width = outW; outC.height = outH;
+        const octx = outC.getContext('2d');
+        octx.fillStyle = '#000000';
+        octx.fillRect(0, 0, outW, outH);
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+
+        const drawTransformed = (targetCtx, imgCanvas, a, b, tx, ty) => {
+            targetCtx.save();
+            targetCtx.scale(outScale, outScale);
+            targetCtx.translate(-minX, -minY);
+            targetCtx.transform(a, b, -b, a, tx, ty);
+            targetCtx.drawImage(imgCanvas, 0, 0);
+            targetCtx.restore();
+        };
+
+        const wp0 = applyTf(aL, bL, txL, tyL, l0.x, l0.y);
+        const wp1 = applyTf(aL, bL, txL, tyL, l1.x, l1.y);
+        const outPole0 = { x: (wp0.x - minX) * outScale, y: (wp0.y - minY) * outScale };
+        const outPole1 = { x: (wp1.x - minX) * outScale, y: (wp1.y - minY) * outScale };
+        const poleOutLen = Math.hypot(outPole1.x - outPole0.x, outPole1.y - outPole0.y);
+        const seamX = Math.max(0, Math.min(outW, (outPole0.x + outPole1.x) / 2 + seamRatio * poleOutLen * 1.4));
+
+        if (ghostMode) {
+            // 重ね確認モード：左写真＋右写真50%半透明でポールや木口の一致具合を直接確認
+            drawTransformed(octx, stLeftImg.canvas, aL, bL, txL, tyL);
+            octx.save();
+            octx.globalAlpha = 0.5;
+            drawTransformed(octx, stRightImg.canvas, aR, bR, txR, tyR);
+            octx.restore();
+        } else {
+            // 通常合成：下敷きに右写真→左写真(左側＋フェザー)→右写真(右側フェザーマスク)で黒欠けゼロ＆滑らか連結
+            drawTransformed(octx, stRightImg.canvas, aR, bR, txR, tyR);
+
+            const feather = Math.max(8, Math.min(28, Math.round(outW * 0.008)));
+            // 左写真を seamX + feather まで描画
+            octx.save();
+            octx.beginPath();
+            octx.rect(0, 0, Math.min(outW, seamX + feather), outH);
+            octx.clip();
+            drawTransformed(octx, stLeftImg.canvas, aL, bL, txL, tyL);
+            octx.restore();
+
+            // 右写真を別キャンバスへ描き、seamX - feather → seamX + feather をグラデーション透過して重ねる
+            const rightLayer = document.createElement('canvas');
+            rightLayer.width = outW; rightLayer.height = outH;
+            const rctx = rightLayer.getContext('2d');
+            rctx.imageSmoothingEnabled = true;
+            rctx.imageSmoothingQuality = 'high';
+            drawTransformed(rctx, stRightImg.canvas, aR, bR, txR, tyR);
+
+            rctx.save();
+            rctx.globalCompositeOperation = 'destination-in';
+            const gStart = Math.max(0, seamX - feather);
+            const gEnd = Math.min(outW, seamX + feather);
+            if (gEnd > gStart) {
+                const grad = rctx.createLinearGradient(gStart, 0, gEnd, 0);
+                grad.addColorStop(0, 'rgba(0,0,0,0)');
+                grad.addColorStop(1, 'rgba(0,0,0,1)');
+                rctx.fillStyle = grad;
+                rctx.fillRect(gStart, 0, gEnd - gStart, outH);
+            }
+            rctx.fillStyle = 'rgba(0,0,0,1)';
+            rctx.fillRect(gEnd, 0, Math.max(0, outW - gEnd), outH);
+            rctx.restore();
+
+            octx.drawImage(rightLayer, 0, 0);
+        }
+
+        if (forPreview) {
+            // プレビュー上にポール一致線とつなぎ目ラインを重ねて確認しやすく表示
+            octx.save();
+            if (showSeamLine && !ghostMode) {
+                octx.beginPath();
+                octx.moveTo(seamX, 0); octx.lineTo(seamX, outH);
+                octx.strokeStyle = 'rgba(0, 229, 255, 0.92)';
+                octx.lineWidth = Math.max(2, outW * 0.002);
+                octx.setLineDash([10, 7]);
+                octx.stroke();
+                octx.setLineDash([]);
+            }
+            octx.beginPath();
+            octx.moveTo(outPole0.x, outPole0.y); octx.lineTo(outPole1.x, outPole1.y);
+            octx.strokeStyle = '#ffeb3b';
+            octx.lineWidth = Math.max(3, outW * 0.0025);
+            octx.stroke();
+            [outPole0, outPole1].forEach((p, idx) => {
+                octx.beginPath();
+                octx.arc(p.x, p.y, Math.max(6, outW * 0.0055), 0, 2 * Math.PI);
+                octx.fillStyle = idx === 0 ? '#e53935' : '#1e88e5';
+                octx.fill();
+                octx.lineWidth = 2; octx.strokeStyle = '#fff'; octx.stroke();
+            });
+            octx.restore();
+        }
+
+        let rotDiffDeg = ((angL - angR) * 180 / Math.PI);
+        while (rotDiffDeg > 180) rotDiffDeg -= 360;
+        while (rotDiffDeg < -180) rotDiffDeg += 360;
+
+        return {
+            canvas: outC,
+            pole0: outPole0,
+            pole1: outPole1,
+            meta: {
+                outW, outH,
+                scalePct: (scaleR * 100).toFixed(1),
+                rotDiffDeg: rotDiffDeg.toFixed(1)
+            }
+        };
+    }
+
+    function renderStitchCanvas() {
+        if (!stCanvas || !stCtx) return;
+
+        if (stStep === 'preview') {
+            const built = buildStitchedComposite(true);
+            if (!built) {
+                stCanvas.width = 480; stCanvas.height = 240;
+                stCtx.fillStyle = '#1e293b'; stCtx.fillRect(0, 0, 480, 240);
+                stCtx.fillStyle = '#fff'; stCtx.font = 'bold 14px sans-serif'; stCtx.textAlign = 'center';
+                stCtx.fillText('左右のポール両端を離して合わせてください', 240, 120);
+                return;
+            }
+            stCanvas.width = built.canvas.width;
+            stCanvas.height = built.canvas.height;
+            stCtx.drawImage(built.canvas, 0, 0);
+            document.getElementById('stMetaLine').innerText =
+                `合成比率: 右${built.meta.scalePct}% ／ 傾き補正: ${built.meta.rotDiffDeg}°（本番は高解像度で出力）`;
+            return;
+        }
+
+        const cur = (stStep === 'left') ? stLeftImg : stRightImg;
+        if (!cur) {
+            stCanvas.width = 480; stCanvas.height = 240;
+            stCtx.fillStyle = '#1e293b'; stCtx.fillRect(0, 0, 480, 240);
+            stCtx.fillStyle = '#cbd5e1'; stCtx.font = 'bold 15px sans-serif'; stCtx.textAlign = 'center';
+            stCtx.fillText(stStep === 'left' ? '上の「◀ 左写真」から撮影または選択' : '上の「右写真 ▶」から撮影または選択', 240, 124);
+            return;
+        }
+
+        stCanvas.width = cur.w;
+        stCanvas.height = cur.h;
+        stCtx.drawImage(cur.canvas, 0, 0);
+        drawStitchPoleOverlay(stCtx, cur.pts, cur.w, cur.h);
+    }
+
+    function applyStitchedImageToMain() {
+        if (!stLeftImg || !stRightImg) return alert('左写真と右写真の両方を読み込んでください');
+        const built = buildStitchedComposite(false);
+        if (!built) return alert('ポールの両端マーカーが近すぎます。左右それぞれの写真でポールの両端へ離して配置してください');
+
+        resetZoom();
+        canvas.width = built.canvas.width;
+        canvas.height = built.canvas.height;
+        document.getElementById('camera-container').style.minHeight = 'auto';
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(built.canvas, 0, 0);
+        originalImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        currentIsPanoramic = (canvas.width / canvas.height) > 1.6;
+
+        // iOS Safariで描画バッファを最新解像度へ確実に更新
+        canvas.style.display = 'none';
+        void canvas.offsetHeight;
+        canvas.style.display = 'block';
+
+        // 合わせたポール座標をそのままメイン画面のポール基準へ引き継ぐ
+        poleCrosshairs = [
+            { x: built.pole0.x, y: built.pole0.y },
+            { x: built.pole1.x, y: built.pole1.y }
+        ];
+        resetDetection();
+        setCalibrationMode('pole');
+
+        // 検知前でもポール位置が引き継がれたことを軽く可視化
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(poleCrosshairs[0].x, poleCrosshairs[0].y);
+        ctx.lineTo(poleCrosshairs[1].x, poleCrosshairs[1].y);
+        ctx.strokeStyle = 'rgba(255, 235, 59, 0.9)';
+        ctx.lineWidth = Math.max(3, canvas.width * 0.002);
+        ctx.setLineDash([10, 6]);
+        ctx.stroke();
+        ctx.restore();
+
+        statusText.innerText = `🔗 2枚つなぎ完了（${canvas.width}×${canvas.height}・ポール位置を自動セット済）。「⚡ AIで一括検知」を押してください`;
+        statusText.style.color = '#2e7d32';
+        closeStitchModal();
     }
 </script>
 </body>
