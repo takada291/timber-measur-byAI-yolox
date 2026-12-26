@@ -141,7 +141,7 @@
         .btn-del { background: #d32f2f; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
         .export-btn { width: 100%; background: #388e3c; color: white; padding: 12px; border: none; border-radius: 6px; margin-top: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; touch-action: manipulation; }
 
-        /* ========== 下部：3D JSON一覧＆3D楕円椪積ビューワー＆CSV出力 ========== */
+        /* ========== 下部：Log 3D JSON一覧＆3D楕円椪積ビューワー＆CSV出力 ========== */
         .json3d-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
         .json3d-actions { display: flex; gap: 5px; }
         .mini-pill-btn { padding: 5px 9px; border: none; border-radius: 6px; font-size: 0.76em; font-weight: bold; color: #fff; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
@@ -321,10 +321,10 @@
     </div>
 </div>
 
-<!-- 2. 保持済み 3D JSON 一覧 ＆ 3Dビューワー（拡大で直径表示） ＆ CSV/JSON出力カード -->
+<!-- 2. 保持済み Log 3D JSON 一覧 ＆ 3Dビューワー（拡大で直径表示） ＆ CSV/JSON出力カード -->
 <div class="card" id="json3dCard">
     <div class="json3d-head">
-        <h3 style="margin:0;">🧊 保存済み 3D JSON ＆ 3D表示</h3>
+        <h3 style="margin:0;">🧊 保存済み Log 3D JSON ＆ 3D表示</h3>
         <div class="json3d-actions">
             <label class="mini-pill-btn" style="background:#5e35b1; cursor:pointer;">
                 ＋JSON読込
@@ -335,11 +335,11 @@
     </div>
 
     <div id="jsonEmptyNote" style="font-size:0.82em; color:#666; text-align:center; padding:12px 6px; background:#fafafa; border:1px dashed #ccc; border-radius:8px;">
-        一括計算を実行すると、椪積ごとの3D JSONデータが自動保存され、ここからタップで3D確認・JSON出力できます（CSV出力は丸太材積アプリ側で行います）。
+        一括計算を実行すると、椪積ごとのLog 3D JSONデータが自動保存され、ここからタップで3D確認・JSON出力できます（CSV出力は丸太材積アプリ側で行います）。
     </div>
 
     <div id="json3dContent" style="display:none;">
-        <!-- 3D JSON 一覧表（行タップで下の3Dビューワー切替） -->
+        <!-- Log 3D JSON 一覧表（行タップで下の3Dビューワー切替） -->
         <div class="json-list-wrap">
             <table>
                 <thead>
@@ -385,9 +385,9 @@
             </div>
         </div>
 
-        <!-- 3D JSON出力（CSV出力・在庫管理は丸太材積アプリへ集約） -->
+        <!-- Log 3D JSON出力（CSV出力・在庫管理は丸太材積アプリへ集約） -->
         <div class="export-grid">
-            <button type="button" class="btn btn-purple" onclick="exportSelectedJson3D()">🧊 選択中 3D JSON</button>
+            <button type="button" class="btn btn-purple" onclick="exportSelectedJson3D()">🧊 選択中 Log 3D JSON</button>
             <button type="button" class="btn btn-teal" onclick="exportAllJsonBundle()">📦 全件まとめ JSON</button>
         </div>
     </div>
@@ -483,7 +483,7 @@
 <div id="savePreviewModal" class="modal">
     <div class="modal-content" style="margin: 5% auto;">
         <h3 style="margin-top:0; color:#1565c0;">📸 証拠画像プレビュー</h3>
-        <p style="font-size:0.8em; color:#666;">撮影日時・GPS・検知結果付き（3D JSONも下部へ自動保存済）</p>
+        <p style="font-size:0.8em; color:#666;">撮影日時・GPS・検知結果付き（Log 3D JSONも下部へ自動保存済）</p>
         <img id="previewImg" style="width:100%; border-radius:8px; border:2px solid #ccc; margin-bottom:10px;">
         <div style="display:flex; gap:10px; margin-top:10px;">
             <button type="button" class="btn-del" style="flex:1; padding:10px; background:#666;" onclick="closeSaveModal()">閉じる</button>
@@ -599,7 +599,7 @@
     // Gemini機能（非表示のまま温存）
     const MODEL_CANDIDATES = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-2.5-flash"];
 
-    // ストレージキー（3D JSONへ一本化）
+    // ストレージキー（Log 3D JSONへ一本化）
     const SETTINGS_KEY = 'timber_doubsta_settings';
     const LAST_PARAMS_KEY = 'timber_doubsta_last_params';
     const JSON_RECORDS_KEY = 'ai_detect_3d_json_records_v1';
@@ -673,7 +673,7 @@
     let lastEraseCanvasPos = null;
     let currentEraseStroke = [];
 
-    // 保持済み 3D JSON レコード＆3Dビューワー状態（回転・移動・最大7.5倍ズーム対応）
+    // 保持済み Log 3D JSON レコード＆3Dビューワー状態（回転・移動・最大7.5倍ズーム対応）
     let jsonRecords = [];
     let activeJsonUid = null;
     let v3dYaw = -0.58;
@@ -2311,7 +2311,7 @@
         return pxCnt / (pxPerMeter * pxPerMeter);
     }
 
-    // 一括計算：汎用3D JSON自動保持＆3D表示 ＋ 縁取り薄塗り証拠画像生成
+    // 一括計算：汎用Log 3D JSON自動保持＆3D表示 ＋ 縁取り薄塗り証拠画像生成
     function executeBatchCalculation(cfg) {
         resetZoom();
         const { method, pxPerCm, treeType, quality, length, useRound2cm, refDiaCm, refPoleM } = cfg;
@@ -2350,7 +2350,7 @@
             });
         });
 
-        // 汎用3D JSONペイロードを構築＆アプリ内保持
+        // 汎用Log 3D JSONペイロードを構築＆アプリ内保持
         const crossAreaM2 = computeMaskAreaM2(currentBoxes, pxPerMeter);
         const layerVolM3 = crossAreaM2 * length * (4 / 3.141);
         const minX = Math.min(...computedBoxes.map(b => b.cx - b.rx));
@@ -2454,7 +2454,7 @@
     }
 
     // ==========================================
-    // 保存プレビューとネイティブ共有（取得したGPSを3D JSONへも自動反映）
+    // 保存プレビューとネイティブ共有（取得したGPSをLog 3D JSONへも自動反映）
     // ==========================================
     function showSavePreview(count, volume, recUid, crossAreaM2) {
         statusText.innerText = "証拠画像を生成中...";
@@ -2538,7 +2538,7 @@
         document.getElementById('previewImg').src = previewDataUrl;
         document.getElementById('savePreviewModal').style.display = 'block';
 
-        statusText.innerText = `✅ ${count}本 / ${volStr} m³ を3D JSON登録しました！（下の3Dビューワーで拡大すると各末口径も確認できます）`;
+        statusText.innerText = `✅ ${count}本 / ${volStr} m³ をLog 3D JSON登録しました！（下の3Dビューワーで拡大すると各末口径も確認できます）`;
         statusText.style.color = '#2e7d32';
     }
 
@@ -2578,7 +2578,7 @@
     }
 
     // ==========================================
-    // 🧊 3D JSON 保持・一覧表示・読込・CSV/JSON出力・3Dビューワー
+    // 🧊 Log 3D JSON 保持・一覧表示・読込・CSV/JSON出力・3Dビューワー
     // ==========================================
     function getTimestampStr(d = new Date()) {
         return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
@@ -2754,7 +2754,7 @@
     function deleteJsonRecord(uid) {
         const rec = jsonRecords.find(r => r.uid === uid);
         if (!rec) return;
-        if (!confirm(`「${rec.label}」を3D JSON一覧から削除しますか？`)) return;
+        if (!confirm(`「${rec.label}」をLog 3D JSON一覧から削除しますか？`)) return;
         jsonRecords = jsonRecords.filter(r => r.uid !== uid);
         if (activeJsonUid === uid) activeJsonUid = jsonRecords.length > 0 ? jsonRecords[0].uid : null;
         v3dPanX = 0; v3dPanY = 0;
@@ -2765,7 +2765,7 @@
 
     function clearAllJsonRecords() {
         if (jsonRecords.length === 0) return;
-        if (!confirm(`保持している3D JSONデータ ${jsonRecords.length}件 をすべて消去しますか？`)) return;
+        if (!confirm(`保持しているLog 3D JSONデータ ${jsonRecords.length}件 をすべて消去しますか？`)) return;
         jsonRecords = [];
         activeJsonUid = null;
         v3dPanX = 0; v3dPanY = 0;
@@ -2869,12 +2869,12 @@
 
     function exportSelectedJson3D() {
         const rec = getActiveJsonRecord();
-        if (!rec) return alert('選択中の3D JSONデータがありません');
+        if (!rec) return alert('選択中のLog 3D JSONデータがありません');
         exportJsonRecordByUid(rec.uid);
     }
 
     function exportAllJsonBundle() {
-        if (jsonRecords.length === 0) return alert('保存済みの3D JSONデータがありません');
+        if (jsonRecords.length === 0) return alert('保存済みのLog 3D JSONデータがありません');
         const bundle = {
             schema: 'forestry-log-pile-3d-bundle/1.0',
             app: 'AI検知 (log-detect)',
